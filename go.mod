@@ -1,6 +1,6 @@
 module github.com/telesma-app/pcsc
 
-go 1.27.3
+go 1.26.0
 
 require (
 	github.com/ebitengine/purego v0.11.3
