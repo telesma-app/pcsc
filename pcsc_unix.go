@@ -141,10 +141,6 @@ func listReadersNative(nativeContext scardContext) ([]string, error) {
 		"SCardListReaders",
 		scardListReaders(nativeContext, 0, 0, &size),
 	); err != nil {
-		if errors.Is(err, ErrNoReaders) {
-			return nil, nil
-		}
-
 		return nil, err
 	}
 

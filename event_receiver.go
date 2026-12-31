@@ -14,7 +14,7 @@ const statusChangeInfinite = -time.Nanosecond
 
 var (
 	getStatusChange   = getStatusChangeNative
-	listReaders       = listReadersNative
+	listReaders       = listReadersRetrying
 	newReaderTopology = newReaderTopologyNative
 )
 
@@ -25,6 +25,30 @@ type readerState struct {
 	currentState ReaderState
 	eventState   ReaderState
 	atr          []byte
+}
+
+// listReadersRetrying starts over when a reader appears between the size query
+// and the read. The limit guards against a broken PC/SC service.
+func listReadersRetrying(nativeContext scardContext) ([]string, error) {
+	const attempts = 5
+
+	var (
+		names []string
+		err   error
+	)
+
+	for range attempts {
+		names, err = listReadersNative(nativeContext)
+		if !errors.Is(err, ErrInsufficientBuffer) {
+			break
+		}
+	}
+
+	if errors.Is(err, ErrNoReaders) {
+		return nil, nil
+	}
+
+	return names, err
 }
 
 type eventReceiver struct {
