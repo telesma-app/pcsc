@@ -207,10 +207,6 @@ func listReadersNative(nativeContext scardContext) ([]string, error) {
 
 	code := callCode(procSCardListReadersW, nativeContext, 0, 0, uintptr(unsafe.Pointer(&size)))
 	if err := pcscError("SCardListReadersW", code); err != nil {
-		if errors.Is(err, ErrNoReaders) {
-			return nil, nil
-		}
-
 		return nil, err
 	}
 
